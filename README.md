@@ -1,50 +1,92 @@
 # SavePocket
 
-SavePocket is an offline-first Android media downloader, FFmpeg converter, and media player built with **Kotlin** and **Jetpack Compose (Material 3)**. Everything runs 100% on-device with no companion server required.
+**Save videos and music straight to your Android phone for offline viewing—100% on-device, private, and customizable.**
 
-## Features
+[![Latest Release](https://img.shields.io/github/v/release/cid-moosa/SavePocket?label=Download%20APK&color=brightgreen)](https://github.com/cid-moosa/SavePocket/releases/latest)
+[![Platform](https://img.shields.io/badge/Android-7.0%2B%20(API%2024)-3DDC84?logo=android&logoColor=white)](https://developer.android.com)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-- **Universal Link Support & Inline Validation**: Paste or share links from YouTube (videos, Shorts, playlists with `&list=`) and 1,000+ `yt-dlp`-supported platforms, with real-time inline valid/invalid URL feedback (`MediaLinkParser` + `MediaMetadataExtractor`).
-- **On-Device Download Engine (`yt-dlp` + `aria2c`)**: Powered by `youtubedl-android` inside `WorkManager` foreground services (`MediaPipelineWorker`), featuring monotonic progress tracking, pause/resume, queue management, SponsorBlock, subtitles, chapter embedding/splitting, clip ranges, and speed/fragment controls.
-- **Automated Session Cookies**: Embedded `WebView` sign-in (`InAppAuthSheet`) paired with `CookieSyncManager` to sync cookies into app-private storage automatically when needed—no manual cookie file management.
-- **FFmpeg Remux & Transcode**: Built-in `FFmpegConfigScreen` supporting fast lossless remuxing (`-c copy`) and re-encoding (`H.264`, `H.265`, `VP9`, `AV1`, `AAC`, `MP3`, `Opus`, `FLAC`) with container/codec validation, CRF quality/speed presets, resolution caps, and live CLI command previews.
-- **Internal & External Playback**: Built-in **Media3 ExoPlayer** sheet (`TextureView` video rendering, audio artwork mode, seek/10s skip, `1x–2x` playback speed) plus 1-tap launch into external players (`ACTION_VIEW` with `FileProvider`) and system Share.
-- **Best-Network Routing**: Automatically uses Wi-Fi when available and falls back seamlessly to mobile data without blocking downloads, showing live network transport badges.
-- **Fresh-Start Setup & Storage Access Framework**: First-launch onboarding dialog (`FreshStartSetupDialog`) to pick preset folders or any device folder via SAF (`OpenDocumentTree` with persistent URI permissions).
-- **Full Theme Customization & Reset**: Customize Dark/Light/Auto mode, 10+ Accent Colors (+ custom hue/richness slider), independent Button Colors (+ custom hue slider), 8 Background Themes (+ custom tint), and 4 Card Surface Styles, plus a confirmed **Reset All Settings** option in Settings.
+---
 
-## Tech Stack
+## Quick Download (Android APK)
 
-- **UI**: Jetpack Compose, Material 3, Navigation Compose, Coil
-- **Async & Background**: Kotlin Coroutines/Flow, AndroidX WorkManager (`dataSync` foreground service)
-- **Persistence**: Room (`SavePocketDatabase`, v3 schema with migrations), Jetpack DataStore Preferences
+Want to install SavePocket right away without building from source?
+
+1. Go to the **[Latest Release](https://github.com/cid-moosa/SavePocket/releases/latest)** page and tap **`SavePocket-v1.0.0.apk`** to download it.
+2. Open the downloaded `.apk` file on your Android phone (allow *"Install from this source"* if prompted).
+3. Launch **SavePocket** and pick your preferred download folder & theme in the Fresh Start setup.
+
+> **Requirements:** Android 7.0 (API 24) or newer. Works completely offline after saving—no server or account required.
+
+---
+
+## What SavePocket Can Do
+
+- **Download from Anywhere**: Paste or share links from YouTube (videos, Shorts, and playlists) as well as 1,000+ other video/music sites supported by `yt-dlp`. An inline indicator immediately tells you whether a link is valid or invalid before you download.
+- **Pick Your Quality or Audio Only**: Save in **4K**, **1080p HD**, **720p Data Saver**, **480p**, or extract **Audio Only** (`MP3`, `M4A`, `OPUS`, `FLAC`, `WAV`, `AAC`, `OGG`).
+- **Built-in FFmpeg Converter**: Convert or fast-remux videos (`MP4`, `MOV`, `MKV`, `WEBM`, `M4A`, `MP3`) without leaving duplicate files behind. Use simple one-tap presets or fine-tune codecs, CRF quality, speed, resolution cap, and custom CLI flags.
+- **Play Inside or Outside the App**: Watch or listen offline with the built-in **Media3 ExoPlayer** (with seek bar, 10s skip, and `1x–2x` playback speed), or tap **External** to open directly in VLC, MX Player, or your phone's default player.
+- **Smart Network Routing**: Automatically uses **Wi-Fi** whenever connected and falls back smoothly to mobile data when Wi-Fi is off—never getting stuck waiting if you switch networks.
+- **Seamless Protected Link Sign-In**: Need to download an age-restricted or member video? Toggle **Use Browser Cookies** and sign in right inside the app—SavePocket syncs session cookies privately with zero manual file setup.
+- **Make Every Color Yours**: Customize **Dark / Light / Auto**, **10+ Accent Colors** (+ custom hue slider), **Independent Button Colors** (+ custom hue slider), **8 Background Themes** (+ custom tint), and **4 Card Surface Styles**, with a safe **Reset All Settings** button at the bottom of Settings.
+
+---
+
+## Inside the App
+
+| Tab | What You Do There |
+|---|---|
+| **Home** | Paste or share any link, check instant link validation, pick video/audio quality, configure `yt-dlp` or FFmpeg options, and start saving. |
+| **Downloads** | Watch live monotonic progress with speed & ETA, pause/resume/cancel queued items, filter/search saved files, play in-app or externally, and convert existing downloads. |
+| **Settings** | Customize accent/button/background/card themes, switch default player mode, pick any phone folder via Storage Access Framework, update the `yt-dlp` engine, or reset settings to defaults. |
+
+---
+
+## Privacy & Security
+
+- **100% On-Device**: All downloading (`yt-dlp` + `aria2c`) and conversion (`FFmpeg`) happen directly on your phone. Nothing is sent to an external server.
+- **Private Cookie Storage**: In-app WebView login cookies stay inside app-private storage (`filesDir/ytdlp/cookies.txt`).
+- See [SECURITY.md](SECURITY.md) for more details or to report a vulnerability.
+
+---
+
+## For Developers (Build & Test)
+
+<details>
+<summary>Tech stack, project layout, and Gradle commands</summary>
+
+### Tech Stack
+- **Language & UI**: Kotlin, Jetpack Compose, Material 3, Navigation Compose, Coil
+- **Background & Storage**: AndroidX WorkManager (`dataSync` foreground service), Room (v3 schema with non-destructive migrations), DataStore Preferences, Storage Access Framework (`DocumentFile` / `MediaStore`)
 - **Media Engines**: `youtubedl-android` (`library`, `ffmpeg`, `aria2c`), AndroidX Media3 (`ExoPlayer`, `PlayerView`)
 
-## Project Structure
-
-- `app/src/main/java/com/example/data/` — Room entities/DAOs, repositories, `MediaLinkParser`, `YtDlpOptions`, `FfmpegOptions`
+### Project Layout
+- `app/src/main/java/com/example/data/` — Room database/entities/DAOs, repositories, `MediaLinkParser`, `YtDlpOptions`, `FfmpegOptions`
 - `app/src/main/java/com/example/engine/` — `DownloadOrchestrator`, `MediaPipelineWorker`, `MediaMetadataExtractor`, `StorageExporter`, `CookieSyncManager`, `EngineInitializer`, `EngineUpdateWorker`
-- `app/src/main/java/com/example/ui/` — `SavePocketViewModel`, `SavePocketApp`, screens (`HomeScreen`, `DownloadsScreen`, `FfmpegConfigScreen`, `SettingsScreen`), components, and Material 3 themes
-- `app/src/test/java/com/example/` — Unit and Robolectric Compose UI tests
+- `app/src/main/java/com/example/ui/` — `SavePocketViewModel`, `SavePocketApp`, screens (`HomeScreen`, `DownloadsScreen`, `FfmpegConfigScreen`, `SettingsScreen`), UI components, and dynamic Material 3 theme
+- `app/src/test/java/com/example/` — Unit tests & Robolectric Compose UI tests
 
-## Building & Testing
-
-### Prerequisites
-- JDK 17+
-- Android SDK (`compileSdk = 36`, `minSdk = 24`, `targetSdk = 36`)
-- Configure `local.properties` (excluded from Git) with `sdk.dir=...`
-
-### Gradle Commands
+### Build Commands
+Prerequisites: **JDK 17+**, **Android SDK** (`compileSdk = 36`, `minSdk = 24`, `targetSdk = 36`), and `local.properties` (`sdk.dir=...`).
 
 ```bash
-# Run all unit & Robolectric Compose UI tests
+# Run unit & Robolectric Compose UI tests
 ./gradlew :app:testDebugUnitTest
-
-# Build debug APK
-./gradlew :app:assembleDebug
 
 # Run Android Lint
 ./gradlew :app:lintDebug
+
+# Build the debug APK
+./gradlew :app:assembleDebug
 ```
 
-On Windows, use `.\gradlew.bat` in place of `./gradlew`.
+On Windows, use `.\gradlew.bat` instead of `./gradlew`.
+
+</details>
+
+---
+
+## Contributing & License
+
+- Contributions are welcome—check out [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+- Licensed under the [MIT License](LICENSE).
